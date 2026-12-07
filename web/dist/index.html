@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <meta name="description" content="Аналитика репозиториев GitHub и объяснимый Health Score.">
+  <title>RepoScope — Аналитика GitHub</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c7f472'/%3E%3Cpath d='M8 17h4l3-7 4 12 3-5h3' fill='none' stroke='%23121723' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="RepoScope, обзор"><span class="brand-icon" data-icon="pulse"></span><span>RepoScope<small>GitHub Analytics</small></span></a>
+      <p class="nav-caption">РАБОЧАЯ ОБЛАСТЬ</p>
+      <nav class="navigation" aria-label="Разделы отчёта">
+        <a href="#overview" data-page="overview"><span data-icon="grid"></span><span>Обзор</span></a>
+        <a href="#activity" data-page="activity"><span data-icon="activity"></span><span>Активность</span></a>
+        <a href="#community" data-page="community"><span data-icon="users"></span><span>Сообщество</span></a>
+        <a href="#quality" data-page="quality"><span data-icon="shield"></span><span>Качество</span></a>
+        <a href="#readme" data-page="readme"><span data-icon="book"></span><span>README</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="open-settings" class="nav-action" type="button"><span data-icon="settings"></span><span>Критерии оценки</span></button>
+      </div>
+    </aside>
+    <div class="workspace" id="workspace">
+      <header class="topbar">
+        <form id="search-form" class="search-form" novalidate>
+          <label class="search-box">
+            <span data-icon="search"></span><span class="sr-only">Ссылка GitHub или owner/repo</span>
+            <input id="repo-input" type="text" placeholder="Ссылка на GitHub или owner/repo" maxlength="240" autocomplete="off" spellcheck="false">
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </label>
+          <button class="button primary" id="analyze" type="submit"><span data-icon="spark"></span>Анализировать</button>
+          <button class="button quiet" id="cancel" type="button" hidden>Отменить</button>
+        </form>
+        <button class="icon-button mobile-settings" id="mobile-settings" type="button" aria-label="Критерии оценки" title="Критерии оценки"><span data-icon="settings"></span></button>
+      </header>
+      <main class="main" id="main" tabindex="-1">
+        <div id="status" class="notice" role="status" aria-live="polite" hidden></div>
+        <section id="repo-heading" class="repo-heading" aria-labelledby="repo-title">
+          <div class="repo-identity">
+            <div class="repo-symbol" data-icon="repo"></div>
+            <div>
+              <div class="repo-kicker"><span id="data-badge" class="badge"></span><span id="repo-meta"></span></div>
+              <h1 id="repo-title"></h1>
+              <p id="repo-description"></p>
+            </div>
+          </div>
+          <div class="repo-actions">
+            <button type="button" id="load-demo" class="button quiet"><span data-icon="flask"></span>Демо</button>
+            <a id="open-repository" class="button quiet" target="_blank" rel="noopener noreferrer" hidden><span data-icon="github"></span>На GitHub</a>
+          </div>
+        </section>
+        <div id="report" aria-busy="false"></div>
+      </main>
+    </div>
+  </div>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" class="dialog-layout">
+      <div class="dialog-top">
+        <div><h2 id="settings-title">Критерии оценки</h2><p>Выбери профиль и настрой вклад каждого критерия.</p></div>
+        <button type="button" class="icon-button" data-close="settings-dialog" aria-label="Закрыть"><span data-icon="close"></span></button>
+      </div>
+      <div class="dialog-body">
+        <label class="field-label" for="settings-profile">Профиль оценки</label>
+        <select id="settings-profile"></select>
+        <div id="criteria-list"></div>
+        <p id="settings-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="button quiet" id="reset-profile">Вернуть настройки профиля</button>
+        <button class="button primary" type="submit">Применить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="details-dialog" aria-labelledby="details-title">
+    <div class="dialog-layout">
+      <div class="dialog-top">
+        <div><h2 id="details-title">Как рассчитан Health Score</h2><p id="details-summary"></p></div>
+        <button type="button" class="icon-button" data-close="details-dialog" aria-label="Закрыть"><span data-icon="close"></span></button>
+      </div>
+      <div class="dialog-body" id="score-details"></div>
+    </div>
+  </dialog>
+  <dialog id="repositories-dialog" aria-labelledby="repositories-title">
+    <div class="dialog-layout">
+      <div class="dialog-top">
+        <div><h2 id="repositories-title">Выбери репозиторий</h2><p id="repositories-summary"></p></div>
+        <button type="button" class="icon-button" data-close="repositories-dialog" aria-label="Закрыть"><span data-icon="close"></span></button>
+      </div>
+      <div class="dialog-body" id="repositories-list"></div>
+    </div>
+  </dialog>
+  <noscript><p class="no-script">Для работы RepoScope нужно включить JavaScript.</p></noscript>
+</body>
+</html>

@@ -1,12 +1,13 @@
 # RepoScope
 
-**Настольное приложение для анализа GitHub-репозиториев и оценки состояния проекта.**
+**Анализ GitHub-репозиториев и оценка состояния проекта.**
 
 RepoScope собирает данные об активности, сообществе, документации и инженерных практиках репозитория. Результаты отображаются в тёмном интерфейсе с карточками показателей, разделами анализа и оценкой **Health Score от 0 до 100**.
 
-Приложение написано на **Python и PySide6**. Доступны переносимые версии для **Windows** и **Ubuntu**.
+- **Настольная версия** написана на Python и PySide6. Переносимые сборки для Windows и Ubuntu доступны в [предварительном релизе](https://github.com/femtanyl165/GitHub-repository-analyzer/releases/tag/pre-release).
+- **Веб-версия** анализирует публичные репозитории в браузере. В ней доступны демо-отчёт, адаптивный интерфейс и настраиваемый Health Score. [Запуск и тесты веб-версии](web/README.md)
 
-## Возможности
+## Возможности настольной версии
 
 - Анализ по имени `owner/repo` или ссылке на GitHub-репозиторий.
 - Выбор репозитория по ссылке на список репозиториев пользователя.
@@ -29,7 +30,7 @@ RepoScope собирает данные об активности, сообще�
 | Система | Сборка | Файл запуска |
 | --- | --- | --- |
 | Windows 10/11, Intel/AMD, x64 | `RepoScope-Windows-x64.zip` | `RepoScope.exe` |
-| Ubuntu 26.04, Intel/AMD, x86_64 | `RepoScope-Ubuntu-26.04-x86_64.tar.gz` | `RepoScope` |
+| Ubuntu 26.04, Intel/AMD, x86_64 | `RepoScope-Ubuntu-26.04-x86_64.zip` | `RepoScope` |
 
 ### Windows
 
@@ -38,6 +39,8 @@ RepoScope собирает данные об активности, сообще�
 3. Запустите **`RepoScope.exe`** двойным щелчком.
 
 Сохраняйте папки `_internal` и `source` рядом с EXE: они нужны приложению. Запускайте программу из распакованной папки.
+
+Если вы клонировали этот репозиторий, `RepoScope.exe` и обе папки уже находятся в его корне.
 
 ### Ubuntu
 
@@ -130,66 +133,51 @@ GITHUB_TOKEN=ваш_токен
 
 ## Запуск исходного проекта
 
-Для исходной папки проекта с `main.py` и `requirements.txt` требуется **Python 3.10 или новее**.
+Для запуска из исходников в папке `source/` нужен Python 3.10 или новее. Команды ниже выполняются из корня репозитория.
 
 ### Windows
 
-Откройте командную строку в папке проекта:
+В командной строке Windows:
 
 ```bat
+cd source
 python -m venv .venv
 .venv\Scripts\activate.bat
-python -m pip install -r requirements.txt
+python -m pip install PySide6 requests python-dotenv
 python main.py
 ```
 
 ### Ubuntu
 
-Откройте терминал в папке проекта:
+В терминале Ubuntu:
 
 ```bash
+cd source
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install PySide6 requests python-dotenv
 python main.py
 ```
 
 В Ubuntu для создания виртуального окружения должен быть доступен пакет `python3-venv`.
 
-Эти команды относятся к исходному проекту. В готовых архивах используются отдельные точки входа: `main_windows.py` и `main_linux.py`.
-
 ## Структура исходного проекта
 
 ```text
-main.py                   Запуск приложения
-ui/main_window.py         Окно, навигация и фоновые задачи
-ui/components.py          Карточки, разделы и диалоги
-ui/theme.py               Палитра, шрифты и стили
-services/github_service.py Работа с GitHub REST API
-models/repository.py      Модели результатов анализа
-utils/health_score.py     Базовый расчёт Health Score
-utils/evaluation.py       Профили и настраиваемая оценка
-assets/                   Логотип и иконки
-tests/                    Автоматические тесты
-tools/preview_ui.py        Проверка интерфейса на демонстрационных данных
-requirements.txt          Зависимости
+source/main.py                    Запуск настольной версии из исходников
+source/main_windows.py            Запуск переносимой сборки Windows
+source/ui/                        Окно, разделы, диалоги и тема
+source/services/github_service.py Работа с GitHub REST API
+source/models/repository.py       Модели результатов анализа
+source/utils/                     Расчёт Health Score и профили оценки
+source/assets/                    Логотип и иконки
+web/dist/                         Веб-версия
+web/tests/                        Автоматические тесты веб-версии
 ```
 
 ## Проверка
 
-В исходном проекте, после установки зависимостей:
-
-```bash
-python -m pytest
-```
-
-Для визуальной проверки интерфейса без запросов к GitHub:
-
-```bash
-python tools/preview_ui.py
-```
-
-Снимки сохраняются в `outputs/design-preview/`.
+Тесты веб-версии запускаются из корня репозитория командой `node --test web/tests/reposcope.test.mjs`. [Требования и запуск](web/README.md)
 
 Ubuntu-сборка проверена на Ubuntu 26.04.1 x86_64. Запуск Windows EXE, открытие разделов, диалогов и закрытие окна проверены через Wine 10; проверка на физическом компьютере с Windows здесь не проводилась.
 
